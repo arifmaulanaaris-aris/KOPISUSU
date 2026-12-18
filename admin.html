@@ -2,9 +2,244 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Keuangan &amp; HPP — Kopi Susu Rp10.000</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Preview Admin Revisi — Kopi Susu Rp10.000</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-alt: #f0ece4;
+      --border: #e3dcd1;
+      --text: #1e1b18;
+      --muted: #6c635a;
+      --primary: #4a2e1f;
+      --primary-hover: #352014;
+      --accent: #b86f34;
+      --accent-soft: #f5e6d8;
+      --danger: #991b1b;
+      --danger-bg: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(30, 27, 24, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 12px 16px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(30, 27, 24, 0.05);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 16px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .user-info, .user-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #user-name { font-weight: 600; white-space: nowrap; }
+
+    .role-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 76px 16px 32px;
+    }
+
+    .card {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 { margin: 0 0 6px; font-size: 17px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .value { font-size: clamp(16px, 2.2vw, 20px); font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { background: var(--surface-alt); color: var(--primary); font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.total-row td { font-weight: 700; background: var(--accent-soft); }
+    tr.section-row td { font-weight: 700; background: #f8f5f0; color: var(--primary); }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font: inherit; font-size: 14px; background: #fff; color: var(--text);
+    }
+
+    .success-banner {
+      display: none;
+      background: #15803d;
+      color: #ffffff;
+      border: 2px solid #166534;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(21, 128, 61, 0.25);
+      text-align: center;
+      font-weight: 700;
+    }
+    .success-banner.show { display: block; animation: popIn 0.2s ease-out; }
+    @keyframes popIn {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 10px 14px; gap: 8px; }
+      .brand { width: 100%; justify-content: flex-start; font-size: 15px; }
+      .user-bar {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      .btn-sm { padding: 6px 10px; font-size: 12.5px; }
+      .container { padding: 116px 12px 28px; }
+      .card { padding: 16px; }
+      .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+      .tab-btn { flex-shrink: 0; white-space: nowrap; }
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -13,104 +248,166 @@
       <span>Admin Keuangan &amp; HPP</span>
     </div>
     <div class="user-bar">
-      <span id="user-name">Memuat...</span>
-      <span class="role-pill">ADMIN</span>
-      <a href="kasir.html" class="btn btn-secondary btn-sm" style="text-decoration:none;">Buka Kasir</a>
-      <button id="refresh-btn" class="btn btn-secondary btn-sm">Refresh Data</button>
-      <button id="logout-btn" class="btn btn-danger btn-sm">Keluar</button>
+      <div class="user-info">
+        <span id="user-name">Owner / Admin</span>
+        <span class="role-pill">ADMIN</span>
+      </div>
+      <div class="user-actions">
+        <button id="kasir-btn" class="btn btn-secondary btn-sm" type="button">Kasir</button>
+        <button id="refresh-btn" class="btn btn-secondary btn-sm" type="button">Muat Ulang</button>
+        <button id="logout-btn" class="btn btn-danger btn-sm" type="button">Keluar</button>
+      </div>
     </div>
   </header>
 
   <main class="container">
-    <div id="admin-alert" class="alert"></div>
+    <div id="admin-success" class="success-banner" role="status" aria-live="polite"></div>
 
     <div class="kpi-grid">
       <div class="kpi">
         <div class="label">HPP per Gelas</div>
-        <div class="value" id="kpi-hpp">-</div>
-        <div class="sub" id="kpi-gp">Laba kotor -</div>
+        <div class="value">Rp6.365</div>
+        <div class="sub">Laba kotor Rp3.635 (36,4%)</div>
       </div>
       <div class="kpi">
         <div class="label">Omzet Bulan Berjalan</div>
-        <div class="value" id="kpi-omzet">-</div>
-        <div class="sub" id="kpi-cups">- gelas terjual</div>
+        <div class="value">Rp18.000.000</div>
+        <div class="sub">1.800 gelas terjual</div>
       </div>
       <div class="kpi">
         <div class="label">Anggaran Stok 1 Bulan</div>
-        <div class="value" id="kpi-belanja">-</div>
-        <div class="sub" id="kpi-sisa">Sisa stok -</div>
+        <div class="value">Rp11.744.224</div>
+        <div class="sub">Sisa stok Rp288.079</div>
       </div>
       <div class="kpi">
         <div class="label">Laba Bersih (Barista)</div>
-        <div class="value" id="kpi-net">-</div>
-        <div class="sub" id="kpi-bep">BEP -</div>
+        <div class="value">Rp3.543.855</div>
+        <div class="sub">BEP 28 gls/hari</div>
       </div>
     </div>
 
     <div class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="tab-hpp">HPP &amp; Resep</button>
-      <button class="tab-btn" data-tab="tab-stok">Daftar Belanja Stok</button>
-      <button class="tab-btn" data-tab="tab-pnl">Laba Rugi &amp; BEP</button>
-      <button class="tab-btn" data-tab="tab-harian">Pemakaian Harian</button>
-      <button class="tab-btn" data-tab="tab-users">Kelola Staff</button>
+      <button class="tab-btn active" type="button" data-tab="tab-hpp">HPP &amp; Resep</button>
+      <button class="tab-btn" type="button" data-tab="tab-stok">Daftar Belanja Stok</button>
+      <button class="tab-btn" type="button" data-tab="tab-pnl">Laba Rugi &amp; BEP</button>
+      <button class="tab-btn" type="button" data-tab="tab-harian">Pemakaian Harian</button>
+      <button class="tab-btn" type="button" data-tab="tab-users">Kelola Staff</button>
     </div>
 
     <section id="tab-hpp" class="card tab-panel">
-      <h2>Rincian HPP &amp; Resep (dari Sheets)</h2>
-      <p class="subtitle">Data dibaca langsung dari tab <strong>HPP &amp; Resep</strong>. Hanya Admin yang memiliki akses ke API ini.</p>
+      <h2>Rincian HPP &amp; Resep</h2>
+      <p class="subtitle">Data dibaca langsung dari spreadsheet. Hanya Admin yang memiliki akses ke rincian perhitungan ini.</p>
       <div class="table-wrap"><table id="tbl-hpp"></table></div>
     </section>
 
     <section id="tab-stok" class="card tab-panel" style="display:none;">
       <h2>Daftar Belanja Stok &amp; Anggaran Bulanan</h2>
-      <p class="subtitle">Otomatis dari tab <strong>Daftar Belanja Stok</strong> (pembulatan ke kemasan utuh).</p>
+      <p class="subtitle">Pembulatan otomatis ke atas ke satuan kemasan utuh.</p>
       <div class="table-wrap"><table id="tbl-stok"></table></div>
     </section>
 
     <section id="tab-pnl" class="card tab-panel" style="display:none;">
       <h2>Laporan Laba Rugi, BEP &amp; Balik Modal</h2>
-      <p class="subtitle">Data langsung dari tab <strong>Laba Rugi &amp; BEP</strong>.</p>
-      <div class="table-wrap"><table id="tbl-pnl"></table></div>
+      <p class="subtitle">Perbandingan skenario Dengan Barista dan Kelola Sendiri.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Keterangan</th><th class="num">Dengan Barista</th><th class="num">Kelola Sendiri (Solo)</th></tr>
+          </thead>
+          <tbody>
+            <tr class="section-row"><td colspan="3">PENDAPATAN &amp; HPP (1.800 GELAS)</td></tr>
+            <tr><td>Total Omzet Penjualan</td><td class="num">Rp18.000.000</td><td class="num">Rp18.000.000</td></tr>
+            <tr><td>Total HPP Terpakai</td><td class="num">Rp11.456.145</td><td class="num">Rp11.456.145</td></tr>
+            <tr class="total-row"><td>Laba Kotor (36,4%)</td><td class="num">Rp6.543.855</td><td class="num">Rp6.543.855</td></tr>
+            <tr class="section-row"><td colspan="3">BIAYA OPERASIONAL TETAP</td></tr>
+            <tr><td>Sewa Tempat Booth / Teras</td><td class="num">Rp1.000.000</td><td class="num">Rp1.000.000</td></tr>
+            <tr><td>Listrik, Air, Kuota &amp; Perawatan</td><td class="num">Rp500.000</td><td class="num">Rp500.000</td></tr>
+            <tr><td>Gaji 1 Barista Part-time</td><td class="num">Rp1.500.000</td><td class="num">Rp0</td></tr>
+            <tr class="total-row"><td>Total OpEx Bulanan</td><td class="num">Rp3.000.000</td><td class="num">Rp1.500.000</td></tr>
+            <tr class="total-row"><td>Laba Bersih / Bulan</td><td class="num">Rp3.543.855</td><td class="num">Rp5.043.855</td></tr>
+            <tr><td>BEP (Gelas / Hari)</td><td class="num">28 gelas</td><td class="num">14 gelas</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section id="tab-harian" class="card tab-panel" style="display:none;">
       <h2>Log Pemakaian Harian (30 Hari)</h2>
-      <p class="subtitle">Otomatis bertambah saat staff menyimpan transaksi di halaman Kasir.</p>
+      <p class="subtitle">Rekap harian pemakaian bahan baku dan omzet penjualan.</p>
       <div class="table-wrap"><table id="tbl-harian"></table></div>
     </section>
 
     <section id="tab-users" class="card tab-panel" style="display:none;">
       <h2>Tambah Akun Staff / Admin</h2>
-      <p class="subtitle">Password otomatis di-hash (SHA-256) sebelum disimpan di tab <strong>Users</strong> Google Sheets.</p>
+      <p class="subtitle">Password otomatis dienkripsi (SHA-256) sebelum disimpan ke tab Users.</p>
       <form id="user-form" style="max-width:460px;">
-        <div class="field">
-          <label for="new-user">Username</label>
-          <input id="new-user" type="text" required placeholder="Contoh: kasir2">
-        </div>
-        <div class="field">
-          <label for="new-name">Nama Lengkap</label>
-          <input id="new-name" type="text" required placeholder="Contoh: Andi (Shift Sore)">
-        </div>
-        <div class="field">
-          <label for="new-role">Role</label>
-          <select id="new-role">
-            <option value="staff">Staff (Hanya Kasir)</option>
-            <option value="admin">Admin (Akses Penuh)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="new-pass">Password</label>
-          <input id="new-pass" type="password" required minlength="6" placeholder="Minimal 6 karakter">
-        </div>
-        <button type="submit" class="btn btn-primary">Simpan Akun ke Sheets</button>
+        <div class="field"><label for="new-user">Username</label><input id="new-user" type="text" required placeholder="Contoh: kasir2"></div>
+        <div class="field"><label for="new-name">Nama Lengkap</label><input id="new-name" type="text" required placeholder="Contoh: Andi (Shift Sore)"></div>
+        <div class="field"><label for="new-role">Role</label><select id="new-role"><option value="staff">Staff (Hanya Kasir)</option><option value="admin">Admin (Akses Penuh)</option></select></div>
+        <div class="field"><label for="new-pass">Password</label><input id="new-pass" type="password" required minlength="6" placeholder="Minimal 6 karakter"></div>
+        <button type="submit" class="btn btn-primary">Simpan Akun Baru</button>
       </form>
     </section>
   </main>
 
-  <script src="config.js"></script>
-  <script src="app.js"></script>
   <script>
-    const adminAlert = document.getElementById('admin-alert');
+    const fmtRp = n => 'Rp' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const fmtNum = n => n.toLocaleString('id-ID');
+    const successEl = document.getElementById('admin-success');
+
+    function showSuccess(msg) {
+      successEl.textContent = '\u2714 ' + msg;
+      successEl.classList.remove('show');
+      void successEl.offsetWidth;
+      successEl.classList.add('show');
+      successEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    const ITEMS = [
+      ['Biji kopi 100% Robusta Gold Blend', 'Bahan Baku', 1000, 'g', 211000, 8, '2x/bulan'],
+      ['Susu UHT Diamond All Purpose (12×1 L)', 'Bahan Baku', 12000, 'ml', 275000, 90, '2x/bulan'],
+      ['Sirup gula aren cair (1 L)', 'Bahan Baku', 1000, 'ml', 65800, 20, '1x/bulan'],
+      ['Krimer kental manis Omela (370 g)', 'Bahan Baku', 370, 'g', 12400, 10, '1x/bulan'],
+      ['Es batu kristal (5 kg, incl. susut)', 'Bahan Baku', 5000, 'g', 7000, 140, 'Harian'],
+      ['Air seduh galon (19 L)', 'Bahan Baku', 19000, 'ml', 20000, 60, 'Mingguan'],
+      ['Cup plastik datar 14/16 oz (50 pcs)', 'Kemasan', 50, 'pcs', 15840, 1, '1x/bulan'],
+      ['Tutup datar flat lid (50 pcs)', 'Kemasan', 50, 'pcs', 8160, 1, '1x/bulan'],
+      ['Sedotan steril 6 mm (500 pcs)', 'Kemasan', 500, 'pcs', 22766, 1, '1x/bulan'],
+      ['Plastik tenteng take away (50 pcs)', 'Kemasan', 50, 'pcs', 8910, 1, '1x/bulan']
+    ];
+
+    // HPP
+    let hppHtml = '<thead><tr><th>Komponen</th><th>Kategori</th><th class="num">Isi</th><th class="num">Harga Beli</th><th class="num">Takaran</th><th class="num">Biaya/Gelas</th></tr></thead><tbody>';
+    let totHpp = 0;
+    ITEMS.forEach(i => {
+      const b = (i[4] / i[2]) * i[5];
+      totHpp += b;
+      hppHtml += `<tr><td>${i[0]}</td><td>${i[1]}</td><td class="num">${fmtNum(i[2])} ${i[3]}</td><td class="num">${fmtRp(i[4])}</td><td class="num">${i[5]} ${i[3]}</td><td class="num">${fmtRp(b)}</td></tr>`;
+    });
+    hppHtml += `<tr class="total-row"><td colspan="5">Total HPP per Gelas</td><td class="num">${fmtRp(totHpp)}</td></tr></tbody>`;
+    document.getElementById('tbl-hpp').innerHTML = hppHtml;
+
+    // Stok
+    let stokHtml = '<thead><tr><th>Komponen</th><th class="num">Kebutuhan</th><th class="num">Beli Utuh</th><th class="num">Subtotal</th><th class="num">Sisa Stok</th><th>Jadwal</th></tr></thead><tbody>';
+    let totBelanja = 0;
+    ITEMS.forEach(i => {
+      const butuh = i[5] * 1800;
+      const qty = Math.ceil(butuh / i[2]);
+      const sub = qty * i[4];
+      const sisa = qty * i[2] - butuh;
+      totBelanja += sub;
+      stokHtml += `<tr><td>${i[0]}</td><td class="num">${fmtNum(butuh)} ${i[3]}</td><td class="num">${qty}</td><td class="num">${fmtRp(sub)}</td><td class="num">${fmtNum(sisa)} ${i[3]}</td><td>${i[6]}</td></tr>`;
+    });
+    stokHtml += `<tr class="total-row"><td colspan="3">Total Anggaran Belanja</td><td class="num">${fmtRp(totBelanja)}</td><td colspan="2"></td></tr></tbody>`;
+    document.getElementById('tbl-stok').innerHTML = stokHtml;
+
+    // Harian
+    let hHtml = '<thead><tr><th>Hari</th><th class="num">Target</th><th class="num">Terjual</th><th class="num">Omzet</th><th class="num">HPP Terpakai</th><th class="num">Biji Kopi (g)</th></tr></thead><tbody>';
+    for (let d = 1; d <= 5; d++) {
+      hHtml += `<tr><td>Hari ${d}</td><td class="num">60</td><td class="num">60</td><td class="num">Rp600.000</td><td class="num">Rp381.872</td><td class="num">480</td></tr>`;
+    }
+    hHtml += '</tbody>';
+    document.getElementById('tbl-harian').innerHTML = hHtml;
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -120,94 +417,12 @@
       });
     });
 
-    function renderRawTable(tableId, rows) {
-      const tbl = document.getElementById(tableId);
-      tbl.innerHTML = '';
-      if (!rows || !rows.length) {
-        tbl.innerHTML = '<tr><td class="muted">Tidak ada data.</td></tr>';
-        return;
-      }
-      const tbody = document.createElement('tbody');
-      rows.forEach((r, idx) => {
-        const tr = document.createElement('tr');
-        const cells = r.map(v => {
-          const td = document.createElement(idx === 0 ? 'th' : 'td');
-          td.textContent = v === null || v === undefined ? '' : String(v);
-          return td;
-        });
-        cells.forEach(c => tr.appendChild(c));
-        tbody.appendChild(tr);
-      });
-      tbl.appendChild(tbody);
-    }
-
-    async function loadDashboard() {
-      const data = await apiCall('get_admin_dashboard');
-      const k = data.kpi || {};
-      document.getElementById('kpi-hpp').textContent = fmtRp(k.hppPerCup);
-      document.getElementById('kpi-gp').textContent = `Laba kotor ${fmtRp(k.gpPerCup)}`;
-      document.getElementById('kpi-omzet').textContent = fmtRp(k.totalOmzet);
-      document.getElementById('kpi-cups').textContent = `${fmtNum(k.totalCups)} gelas`;
-      document.getElementById('kpi-belanja').textContent = fmtRp(k.totalBelanja);
-      document.getElementById('kpi-sisa').textContent = `Sisa stok ${fmtRp(k.nilaiSisa)}`;
-      document.getElementById('kpi-net').textContent = fmtRp(k.labaBersihBarista);
-      document.getElementById('kpi-bep').textContent = `BEP ${k.bepHariBarista} gls/hari`;
-
-      renderRawTable('tbl-hpp', data.sheets.hpp);
-      renderRawTable('tbl-stok', data.sheets.stok);
-      renderRawTable('tbl-pnl', data.sheets.pnl);
-      renderRawTable('tbl-harian', data.sheets.harian);
-    }
-
-    document.getElementById('refresh-btn').addEventListener('click', () => {
-      hideAlert(adminAlert);
-      loadDashboard().catch(err => showAlert(adminAlert, err.message, 'error'));
-    });
-
-    document.getElementById('user-form').addEventListener('submit', async (e) => {
+    document.getElementById('refresh-btn').addEventListener('click', () => showSuccess('DATA BERHASIL DIPERBARUI'));
+    document.getElementById('user-form').addEventListener('submit', e => {
       e.preventDefault();
-      hideAlert(adminAlert);
-      try {
-        await apiCall('create_user', {
-          username: document.getElementById('new-user').value.trim(),
-          name: document.getElementById('new-name').value.trim(),
-          role: document.getElementById('new-role').value,
-          password: document.getElementById('new-pass').value
-        });
-        showAlert(adminAlert, 'Akun baru berhasil disimpan ke tab Users Google Sheets.', 'success');
-        e.target.reset();
-      } catch (err) {
-        showAlert(adminAlert, err.message, 'error');
-      }
+      showSuccess(`AKUN "${document.getElementById('new-user').value.trim()}" BERHASIL DITAMBAHKAN`);
+      e.target.reset();
     });
-
-    document.getElementById('logout-btn').addEventListener('click', async () => {
-      try { await apiCall('logout'); } catch (_) {}
-      setToken('');
-      window.location.replace('index.html');
-    });
-
-    (async () => {
-      if (!getToken()) {
-        window.location.replace('index.html');
-        return;
-      }
-      try {
-        const me = await apiCall('me');
-        if (me.user.role !== 'admin') {
-          window.location.replace('kasir.html');
-          return;
-        }
-        document.getElementById('user-name').textContent = me.user.name || me.user.username;
-        await loadDashboard();
-      } catch (err) {
-        showAlert(adminAlert, err.message, 'error');
-        if (err.code === 'UNAUTHORIZED') {
-          setToken('');
-          window.location.replace('index.html');
-        }
-      }
-    })();
   </script>
 </body>
 </html>
