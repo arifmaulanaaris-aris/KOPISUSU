@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Kopi Susu Rp10.000</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="card login-card">
+      <div class="brand" style="margin-bottom: 12px;">
+        <span class="brand-badge">KS</span>
+        <span>Kopi Susu Rp10.000</span>
+      </div>
+      <h1>Masuk ke Sistem</h1>
+      <p class="subtitle">Data tersimpan langsung di Google Sheets. Akses perhitungan HPP &amp; Laba Rugi dikhususkan untuk Admin.</p>
+
+      <div id="setup-alert" class="alert alert-error"></div>
+      <div id="login-alert" class="alert"></div>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" type="text" autocomplete="username" placeholder="Contoh: admin atau kasir1" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
+        </div>
+        <button id="login-btn" type="submit" class="btn btn-primary btn-full">Masuk</button>
+      </form>
+
+      <p class="muted" style="margin-top: 16px;">
+        Setelah memasang <code>Code.gs</code>, akun bawaan awal: <strong>admin / admin123</strong> dan <strong>kasir1 / kasir123</strong>. Segera ganti password di tab <strong>Users</strong> spreadsheet.
+      </p>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const setupAlert = document.getElementById('setup-alert');
+    const loginAlert = document.getElementById('login-alert');
+    const loginBtn = document.getElementById('login-btn');
+
+    if (!isApiConfigured()) {
+      showAlert(setupAlert, 'URL Web App Google Apps Script belum diisi di file config.js. Ikuti langkah di PANDUAN_PASANG.md.', 'error');
+    }
+
+    // Jika sudah ada sesi aktif, arahkan sesuai role dari server
+    (async () => {
+      if (!getToken() || !isApiConfigured()) return;
+      try {
+        const me = await apiCall('me');
+        window.location.replace(me.user.role === 'admin' ? 'admin.html' : 'kasir.html');
+      } catch (_) {
+        setToken('');
+      }
+    })();
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert(loginAlert);
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Memeriksa akun...';
+      try {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        const res = await apiCall('login', { username, password });
+        setToken(res.token);
+        window.location.replace(res.user.role === 'admin' ? 'admin.html' : 'kasir.html');
+      } catch (err) {
+        showAlert(loginAlert, err.message, 'error');
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Masuk';
+      }
+    });
+  </script>
+</body>
+</html>

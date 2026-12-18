@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Keuangan &amp; HPP — Kopi Susu Rp10.000</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">KS</span>
+      <span>Admin Keuangan &amp; HPP</span>
+    </div>
+    <div class="user-bar">
+      <span id="user-name">Memuat...</span>
+      <span class="role-pill">ADMIN</span>
+      <a href="kasir.html" class="btn btn-secondary btn-sm" style="text-decoration:none;">Buka Kasir</a>
+      <button id="refresh-btn" class="btn btn-secondary btn-sm">Refresh Data</button>
+      <button id="logout-btn" class="btn btn-danger btn-sm">Keluar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="admin-alert" class="alert"></div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">HPP per Gelas</div>
+        <div class="value" id="kpi-hpp">-</div>
+        <div class="sub" id="kpi-gp">Laba kotor -</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Omzet Bulan Berjalan</div>
+        <div class="value" id="kpi-omzet">-</div>
+        <div class="sub" id="kpi-cups">- gelas terjual</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Anggaran Stok 1 Bulan</div>
+        <div class="value" id="kpi-belanja">-</div>
+        <div class="sub" id="kpi-sisa">Sisa stok -</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Laba Bersih (Barista)</div>
+        <div class="value" id="kpi-net">-</div>
+        <div class="sub" id="kpi-bep">BEP -</div>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-hpp">HPP &amp; Resep</button>
+      <button class="tab-btn" data-tab="tab-stok">Daftar Belanja Stok</button>
+      <button class="tab-btn" data-tab="tab-pnl">Laba Rugi &amp; BEP</button>
+      <button class="tab-btn" data-tab="tab-harian">Pemakaian Harian</button>
+      <button class="tab-btn" data-tab="tab-users">Kelola Staff</button>
+    </div>
+
+    <section id="tab-hpp" class="card tab-panel">
+      <h2>Rincian HPP &amp; Resep (dari Sheets)</h2>
+      <p class="subtitle">Data dibaca langsung dari tab <strong>HPP &amp; Resep</strong>. Hanya Admin yang memiliki akses ke API ini.</p>
+      <div class="table-wrap"><table id="tbl-hpp"></table></div>
+    </section>
+
+    <section id="tab-stok" class="card tab-panel" style="display:none;">
+      <h2>Daftar Belanja Stok &amp; Anggaran Bulanan</h2>
+      <p class="subtitle">Otomatis dari tab <strong>Daftar Belanja Stok</strong> (pembulatan ke kemasan utuh).</p>
+      <div class="table-wrap"><table id="tbl-stok"></table></div>
+    </section>
+
+    <section id="tab-pnl" class="card tab-panel" style="display:none;">
+      <h2>Laporan Laba Rugi, BEP &amp; Balik Modal</h2>
+      <p class="subtitle">Data langsung dari tab <strong>Laba Rugi &amp; BEP</strong>.</p>
+      <div class="table-wrap"><table id="tbl-pnl"></table></div>
+    </section>
+
+    <section id="tab-harian" class="card tab-panel" style="display:none;">
+      <h2>Log Pemakaian Harian (30 Hari)</h2>
+      <p class="subtitle">Otomatis bertambah saat staff menyimpan transaksi di halaman Kasir.</p>
+      <div class="table-wrap"><table id="tbl-harian"></table></div>
+    </section>
+
+    <section id="tab-users" class="card tab-panel" style="display:none;">
+      <h2>Tambah Akun Staff / Admin</h2>
+      <p class="subtitle">Password otomatis di-hash (SHA-256) sebelum disimpan di tab <strong>Users</strong> Google Sheets.</p>
+      <form id="user-form" style="max-width:460px;">
+        <div class="field">
+          <label for="new-user">Username</label>
+          <input id="new-user" type="text" required placeholder="Contoh: kasir2">
+        </div>
+        <div class="field">
+          <label for="new-name">Nama Lengkap</label>
+          <input id="new-name" type="text" required placeholder="Contoh: Andi (Shift Sore)">
+        </div>
+        <div class="field">
+          <label for="new-role">Role</label>
+          <select id="new-role">
+            <option value="staff">Staff (Hanya Kasir)</option>
+            <option value="admin">Admin (Akses Penuh)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="new-pass">Password</label>
+          <input id="new-pass" type="password" required minlength="6" placeholder="Minimal 6 karakter">
+        </div>
+        <button type="submit" class="btn btn-primary">Simpan Akun ke Sheets</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const adminAlert = document.getElementById('admin-alert');
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-panel').forEach(p => p.style.display = p.id === id ? 'block' : 'none');
+      });
+    });
+
+    function renderRawTable(tableId, rows) {
+      const tbl = document.getElementById(tableId);
+      tbl.innerHTML = '';
+      if (!rows || !rows.length) {
+        tbl.innerHTML = '<tr><td class="muted">Tidak ada data.</td></tr>';
+        return;
+      }
+      const tbody = document.createElement('tbody');
+      rows.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        const cells = r.map(v => {
+          const td = document.createElement(idx === 0 ? 'th' : 'td');
+          td.textContent = v === null || v === undefined ? '' : String(v);
+          return td;
+        });
+        cells.forEach(c => tr.appendChild(c));
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+    }
+
+    async function loadDashboard() {
+      const data = await apiCall('get_admin_dashboard');
+      const k = data.kpi || {};
+      document.getElementById('kpi-hpp').textContent = fmtRp(k.hppPerCup);
+      document.getElementById('kpi-gp').textContent = `Laba kotor ${fmtRp(k.gpPerCup)}`;
+      document.getElementById('kpi-omzet').textContent = fmtRp(k.totalOmzet);
+      document.getElementById('kpi-cups').textContent = `${fmtNum(k.totalCups)} gelas`;
+      document.getElementById('kpi-belanja').textContent = fmtRp(k.totalBelanja);
+      document.getElementById('kpi-sisa').textContent = `Sisa stok ${fmtRp(k.nilaiSisa)}`;
+      document.getElementById('kpi-net').textContent = fmtRp(k.labaBersihBarista);
+      document.getElementById('kpi-bep').textContent = `BEP ${k.bepHariBarista} gls/hari`;
+
+      renderRawTable('tbl-hpp', data.sheets.hpp);
+      renderRawTable('tbl-stok', data.sheets.stok);
+      renderRawTable('tbl-pnl', data.sheets.pnl);
+      renderRawTable('tbl-harian', data.sheets.harian);
+    }
+
+    document.getElementById('refresh-btn').addEventListener('click', () => {
+      hideAlert(adminAlert);
+      loadDashboard().catch(err => showAlert(adminAlert, err.message, 'error'));
+    });
+
+    document.getElementById('user-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert(adminAlert);
+      try {
+        await apiCall('create_user', {
+          username: document.getElementById('new-user').value.trim(),
+          name: document.getElementById('new-name').value.trim(),
+          role: document.getElementById('new-role').value,
+          password: document.getElementById('new-pass').value
+        });
+        showAlert(adminAlert, 'Akun baru berhasil disimpan ke tab Users Google Sheets.', 'success');
+        e.target.reset();
+      } catch (err) {
+        showAlert(adminAlert, err.message, 'error');
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      try { await apiCall('logout'); } catch (_) {}
+      setToken('');
+      window.location.replace('index.html');
+    });
+
+    (async () => {
+      if (!getToken()) {
+        window.location.replace('index.html');
+        return;
+      }
+      try {
+        const me = await apiCall('me');
+        if (me.user.role !== 'admin') {
+          window.location.replace('kasir.html');
+          return;
+        }
+        document.getElementById('user-name').textContent = me.user.name || me.user.username;
+        await loadDashboard();
+      } catch (err) {
+        showAlert(adminAlert, err.message, 'error');
+        if (err.code === 'UNAUTHORIZED') {
+          setToken('');
+          window.location.replace('index.html');
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
