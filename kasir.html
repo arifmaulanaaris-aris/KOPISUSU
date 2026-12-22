@@ -120,6 +120,49 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .method-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .method-card .m-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .method-card .m-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .close-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+    .close-box h3 {
+      font-size: 15px;
+      margin: 0 0 6px;
+      color: var(--primary);
+    }
+    .btn-close-cashier {
+      background: #15803d;
+      color: #fff;
+    }
+    .btn-close-cashier:hover {
+      background: #166534;
+    }
+
     @keyframes popIn {
       from { transform: scale(0.96); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
@@ -283,6 +326,21 @@
           </div>
         </div>
 
+        <div class="method-grid">
+          <div class="method-card">
+            <div class="m-label">Tunai</div>
+            <div class="m-val" id="m-tunai">Rp0</div>
+          </div>
+          <div class="method-card">
+            <div class="m-label">QRIS</div>
+            <div class="m-val" id="m-qris">Rp0</div>
+          </div>
+          <div class="method-card">
+            <div class="m-label">Transfer</div>
+            <div class="m-val" id="m-transfer">Rp0</div>
+          </div>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -298,6 +356,24 @@
               <tr><td colspan="5" class="muted" style="text-align:center;">Memuat riwayat transaksi...</td></tr>
             </tbody>
           </table>
+        </div>
+
+        <div class="close-box">
+          <h3>Tutup Kasir Hari Ini</h3>
+          <p class="subtitle" style="margin-bottom:10px;">Cocokkan uang tunai di laci lalu simpan laporan tutup shift.</p>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="close-cash">Uang Fisik Tunai di Laci (Rp)</label>
+            <input id="close-cash" type="number" min="0" step="1000" placeholder="Contoh: 250000">
+          </div>
+          <div class="summary-line" id="close-diff-row" style="display:none; margin-bottom:8px;">
+            <span>Selisih Kas Tunai</span>
+            <span id="close-diff-val" style="font-weight:700;">Rp0</span>
+          </div>
+          <div class="field" style="margin-bottom:12px;">
+            <label for="close-note">Catatan Tutup Kasir (opsional)</label>
+            <input id="close-note" type="text" placeholder="Contoh: Aman, uang sudah disetor">
+          </div>
+          <button id="close-cashier-btn" type="button" class="btn btn-close-cashier btn-full">Tutup Kasir Hari Ini</button>
         </div>
       </section>
     </div>
@@ -317,8 +393,15 @@
     const changeRow = document.getElementById('change-row');
     const submitBtn = document.getElementById('submit-sale');
     let payMethod = 'Tunai';
+    let todayCashTotal = 0;
+    const sbTitle = successBanner.querySelector('.sb-title');
+    const closeCashEl = document.getElementById('close-cash');
+    const closeDiffRow = document.getElementById('close-diff-row');
+    const closeDiffVal = document.getElementById('close-diff-val');
+    const closeBtn = document.getElementById('close-cashier-btn');
 
-    function showSuccess(detailText, idText) {
+    function showSuccess(detailText, idText, titleText) {
+      sbTitle.innerHTML = titleText || '&#10004; TRANSAKSI BERHASIL';
       sbDetail.textContent = detailText;
       sbId.textContent = idText;
       successBanner.classList.remove('show');
@@ -326,6 +409,19 @@
       successBanner.classList.add('show');
       successBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+
+    function updateCloseDiff() {
+      if (closeCashEl.value === '') {
+        closeDiffRow.style.display = 'none';
+        return;
+      }
+      const fisik = Number(closeCashEl.value || 0);
+      const diff = fisik - todayCashTotal;
+      closeDiffRow.style.display = 'flex';
+      closeDiffVal.textContent = diff === 0 ? 'Pas (Rp0)' : (diff > 0 ? 'Lebih ' + fmtRp(diff) : 'Kurang ' + fmtRp(Math.abs(diff)));
+      closeDiffVal.style.color = diff === 0 ? '#15803d' : (diff > 0 ? '#1d4ed8' : '#b91c1c');
+    }
+    closeCashEl.addEventListener('input', updateCloseDiff);
 
     function hideSuccess() {
       successBanner.classList.remove('show');
@@ -378,6 +474,12 @@
       const res = await apiCall('get_today_sales');
       document.getElementById('today-cups').textContent = fmtNum(res.totalCups) + ' gls';
       document.getElementById('today-sales').textContent = fmtRp(res.totalSales);
+      const bm = res.byMethod || { Tunai: 0, QRIS: 0, Transfer: 0 };
+      todayCashTotal = Number(bm.Tunai || 0);
+      document.getElementById('m-tunai').textContent = fmtRp(bm.Tunai || 0);
+      document.getElementById('m-qris').textContent = fmtRp(bm.QRIS || 0);
+      document.getElementById('m-transfer').textContent = fmtRp(bm.Transfer || 0);
+      updateCloseDiff();
 
       if (Array.isArray(res.menu) && res.menu.length) {
         const prev = menuSelect.value;
@@ -442,6 +544,34 @@
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Simpan Transaksi';
+      }
+    });
+
+    closeBtn.addEventListener('click', async () => {
+      if (!confirm('Tutup kasir hari ini dan simpan laporan shift?')) return;
+      hideAlert(posAlert);
+      hideSuccess();
+      closeBtn.disabled = true;
+      closeBtn.textContent = 'Menutup kasir...';
+      try {
+        const uangFisik = Number(closeCashEl.value || 0);
+        const note = document.getElementById('close-note').value.trim();
+        const res = await apiCall('close_cashier', { uangFisik, note });
+        const s = res.summary;
+        const diffTxt = s.selisih === 0 ? 'Pas (Rp0)' : (s.selisih > 0 ? 'Lebih ' + fmtRp(s.selisih) : 'Kurang ' + fmtRp(Math.abs(s.selisih)));
+        showSuccess(
+          `${fmtNum(s.totalCups)} gls • Total ${fmtRp(s.totalSales)} (Tunai ${fmtRp(s.tunai)} | QRIS ${fmtRp(s.qris)} | Transfer ${fmtRp(s.transfer)})`,
+          `Tanggal ${s.tanggal} • Selisih Tunai: ${diffTxt}`,
+          '&#10004; KASIR BERHASIL DITUTUP'
+        );
+        closeCashEl.value = '';
+        document.getElementById('close-note').value = '';
+        updateCloseDiff();
+      } catch (err) {
+        showAlert(posAlert, err.message, 'error');
+      } finally {
+        closeBtn.disabled = false;
+        closeBtn.textContent = 'Tutup Kasir Hari Ini';
       }
     });
 
