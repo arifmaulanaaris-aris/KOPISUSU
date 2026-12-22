@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin — KOMA</title>
+  <link rel="icon" type="image/png" href="logo-koma.png" />
   <link rel="stylesheet" href="styles.css" />
   <style>
     .topbar {
@@ -117,12 +118,14 @@
       .kpi .value { font-size: 17px; }
       .btn-sm { padding: 6px 10px; font-size: 12px; }
     }
+    .brand-logo { height: 34px; width: auto; display: block; object-fit: contain; }
+    @media (max-width: 640px) { .brand-logo { height: 28px; } }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge" style="font-size:24px;line-height:0.6;padding-bottom:6px;color:#e8b37b;">,</span>
+      <img src="logo-koma.png" alt="KOMA" class="brand-logo" />
       <span>Admin KOMA</span>
     </div>
     <div class="user-bar">
